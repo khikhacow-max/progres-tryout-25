@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Progres Nilai Tryout</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+    h1 { text-align:center; }
+    .card { background:white; padding:20px; border-radius:10px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1);}    
+    select { padding:8px; font-size:16px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+    th { background:#eef; }
+    .rekomendasi { font-weight:bold; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<h1>📊 Progres Nilai Tryout Siswa</h1>
+
+<div class="card">
+  <label>Pilih Nama Siswa: </label>
+  <select id="siswaSelect" onchange="updateDashboard()"></select>
+</div>
+
+<div class="card">
+  <h3>Tabel Nilai Total</h3>
+  <table id="nilaiTable"></table>
+</div>
+
+<div class="card">
+  <h3>Grafik Progres Nilai</h3>
+  <canvas id="nilaiChart"></canvas>
+</div>
+
+<div class="card">
+  <h3>Analisis & Rekomendasi</h3>
+  <p id="analisis"></p>
+</div>
+
+<script>
+// ================= DATA =================
+const dataSiswa = {
+  "Ahmad Fauzi": {
+    total: [420, 455, 480, 510],
+    subtes: {
+      TPS: [130, 140, 150, 160],
+      Literasi: [145, 150, 160, 170],
+      Numerasi: [145, 165, 170, 180]
+    }
+  },
+  "Siti Aisyah": {
+    total: [380, 395, 405, 430],
+    subtes: {
+      TPS: [120, 125, 130, 140],
+      Literasi: [130, 135, 140, 145],
+      Numerasi: [130, 135, 135, 145]
+    }
+  }
+};
+
+// ================= INIT =================
+const select = document.getElementById("siswaSelect");
+for (let nama in dataSiswa) {
+  let opt = document.createElement("option");
+  opt.value = nama;
+  opt.textContent = nama;
+  select.appendChild(opt);
+}
+
+let chart;
+updateDashboard();
+
+// ================= FUNCTION =================
+function updateDashboard() {
+  const nama = select.value;
+  const nilai = dataSiswa[nama].total;
+
+  // Tabel
+  let table = "<tr><th>Tryout</th><th>Nilai</th></tr>";
+  nilai.forEach((n, i) => {
+    table += `<tr><td>${i+1}</td><td>${n}</td></tr>`;
+  });
+  document.getElementById("nilaiTable").innerHTML = table;
+
+  // Grafik
+  const ctx = document.getElementById("nilaiChart");
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: nilai.map((_, i) => `Tryout ${i+1}`),
+      datasets: [{ label: 'Nilai Total', data: nilai, fill: false }]
+    }
+  });
+
+  // Analisis
+  const selisih = nilai[nilai.length-1] - nilai[0];
+  let hasil = "";
+  if (selisih >= 30) hasil = "📈 Progres sangat baik. Pertahankan konsistensi latihan.";
+  else if (selisih >= 10) hasil = "➖ Progres ada, namun perlu peningkatan strategi belajar.";
+  else hasil = "📉 Progres rendah. Perlu pendampingan dan evaluasi subtes.";
+
+  document.getElementById("analisis").innerHTML = `
+    Rata-rata nilai: <b>${rata2(nilai)}</b><br>
+    Selisih awal–akhir: <b>${selisih}</b><br>
+    <span class='rekomendasi'>${hasil}</span>
+  `;
+}
+
+function rata2(arr) {
+  return Math.round(arr.reduce((a,b)=>a+b,0)/arr.length);
+}
+</script>
+
+</body>
+</html>
